@@ -1,7 +1,7 @@
 {
   "required": true,
-  "package": "replacememodid.mixin",
-  "refmap": "mixins.replacememodid.refmap.json",
+  "package": "bowlikenunchaku.mixin",
+  "refmap": "mixins.bowlikenunchaku.refmap.json",
   "compatibilityLevel": "JAVA_8",
   "target": "@env(DEFAULT)",
   "minVersion": "0.8",

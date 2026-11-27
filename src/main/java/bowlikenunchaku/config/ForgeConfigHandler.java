@@ -1,14 +1,14 @@
-package replacememodid.handlers;
+package bowlikenunchaku.config;
 
+import bowlikenunchaku.BowLikeNunchaku;
 import fermiumbooter.annotations.MixinConfig;
 import net.minecraftforge.common.config.Config;
 import net.minecraftforge.common.config.ConfigManager;
 import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import replacememodid.ReplaceMeModName;
 
-@Config(modid = ReplaceMeModName.MODID)
+@Config(modid = BowLikeNunchaku.MODID)
 public class ForgeConfigHandler {
 	
 	@Config.Comment("Server-Side Options")
@@ -19,7 +19,7 @@ public class ForgeConfigHandler {
 	@Config.Name("Client Options")
 	public static ClientConfig client = new ClientConfig();
 
-	@MixinConfig(name = ReplaceMeModName.MODID) //Needed on config classes that contain MixinToggles for those mixins to be added
+	@MixinConfig(name = BowLikeNunchaku.MODID) //Needed on config classes that contain MixinToggles for those mixins to be added
 	public static class ServerConfig {
 
 		@Config.Comment("Example server side config option")
@@ -28,12 +28,12 @@ public class ForgeConfigHandler {
 
 		@Config.Comment("Example Early Mixin Toggle Config")
 		@Config.Name("Enable Vanilla Player Mixin (Vanilla)")
-		@MixinConfig.MixinToggle(earlyMixin = "mixins.replacememodid.vanilla.json", defaultValue = false)
+		@MixinConfig.MixinToggle(earlyMixin = "mixins.bowlikenunchaku.vanilla.json", defaultValue = false)
 		public boolean enableVanillaMixin = false;
 
 		@Config.Comment("Example Late Mixin Toggle Config")
 		@Config.Name("Enable JEI Init Mixin (JEI)")
-		@MixinConfig.MixinToggle(lateMixin = "mixins.replacememodid.jei.json", defaultValue = false)
+		@MixinConfig.MixinToggle(lateMixin = "mixins.bowlikenunchaku.jei.json", defaultValue = false)
 		@MixinConfig.CompatHandling(
 				modid = "jei",
 				desired = true,
@@ -44,7 +44,7 @@ public class ForgeConfigHandler {
 
 		@Config.Comment("Enables the tutorial mixin.")
 		@Config.Name("Enable Example Mixins")
-		@MixinConfig.MixinToggle(lateMixin = "mixins.replacememodid.examples.json", defaultValue = true)
+		@MixinConfig.MixinToggle(lateMixin = "mixins.bowlikenunchaku.examples.json", defaultValue = true)
 		public boolean enableExampleMixin = true;
 	}
 
@@ -59,8 +59,8 @@ public class ForgeConfigHandler {
 	private static class EventHandler{
 		@SubscribeEvent
 		public static void onConfigChanged(ConfigChangedEvent.OnConfigChangedEvent event) {
-			if(event.getModID().equals(ReplaceMeModName.MODID)) {
-				ConfigManager.sync(ReplaceMeModName.MODID, Config.Type.INSTANCE);
+			if(event.getModID().equals(BowLikeNunchaku.MODID)) {
+				ConfigManager.sync(BowLikeNunchaku.MODID, Config.Type.INSTANCE);
 			}
 		}
 	}
