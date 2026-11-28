@@ -61,7 +61,8 @@ public class KeyHandler {
         return keyCode >= 0;
     }
 
-    public static void changeDesiredReleaseTick() {
+    @SubscribeEvent
+    public static void onGameplayKeyPress(InputEvent.KeyInputEvent event) {
         Vec3i config = ForgeConfigHandler.client.fireRateSettings;
         int delta = 0;
         if(isKeyboardKeyDown(bowTickUp)) {
@@ -70,20 +71,27 @@ public class KeyHandler {
         if(isKeyboardKeyDown(bowTickDown)) {
             delta = GuiScreen.isShiftKeyDown() ? config.getY() : config.getX();
             delta *= -1;
-        };
-        if(delta == 0) return;
+        }
 
+        if(delta == 0) return;
         desiredBowReleaseTick = MathHelper.clamp(desiredBowReleaseTick + delta, 0, ForgeConfigHandler.client.fireRateSettings.getZ());
         HudRenderer.triggerDisplay();
     }
 
     @SubscribeEvent
-    public static void onGameplayKeyPress(InputEvent.KeyInputEvent event) {
-        changeDesiredReleaseTick();
-    }
-
-    @SubscribeEvent
     public static void onGameplayMousePress(InputEvent.MouseInputEvent event) {
-        changeDesiredReleaseTick();
+        Vec3i config = ForgeConfigHandler.client.fireRateSettings;
+        int delta = 0;
+        if(isMouseKeyDown(bowTickUp)) {
+            delta = GuiScreen.isShiftKeyDown() ? config.getY() : config.getX();
+        }
+        if(isMouseKeyDown(bowTickDown)) {
+            delta = GuiScreen.isShiftKeyDown() ? config.getY() : config.getX();
+            delta *= -1;
+        }
+
+        if(delta == 0) return;
+        desiredBowReleaseTick = MathHelper.clamp(desiredBowReleaseTick + delta, 0, ForgeConfigHandler.client.fireRateSettings.getZ());
+        HudRenderer.triggerDisplay();
     }
 }
