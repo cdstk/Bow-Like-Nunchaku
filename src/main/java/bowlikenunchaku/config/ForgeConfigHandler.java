@@ -1,66 +1,98 @@
 package bowlikenunchaku.config;
 
-import bowlikenunchaku.BowLikeNunchaku;
-import fermiumbooter.annotations.MixinConfig;
+import bowlikenunchaku.Tags;
+import com.google.common.collect.Lists;
+import meldexun.betterconfig.api.BetterConfig;
+import meldexun.betterconfig.api.BetterConfigManager;
+import net.minecraft.item.ItemBow;
+import net.minecraft.util.EnumActionResult;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.Vec3i;
 import net.minecraftforge.common.config.Config;
-import net.minecraftforge.common.config.ConfigManager;
 import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
-@Config(modid = BowLikeNunchaku.MODID)
+import java.util.ArrayList;
+
+@BetterConfig(modid = Tags.MODID, version = Tags.CFG_VERSION)
 public class ForgeConfigHandler {
-	
-	@Config.Comment("Server-Side Options")
-	@Config.Name("Server Options")
-	public static ServerConfig server = new ServerConfig();
 
 	@Config.Comment("Client-Side Options")
 	@Config.Name("Client Options")
 	public static ClientConfig client = new ClientConfig();
 
-	@MixinConfig(name = BowLikeNunchaku.MODID) //Needed on config classes that contain MixinToggles for those mixins to be added
-	public static class ServerConfig {
+	@Config.Name("Mod Compatibility")
+	public static CompatibilityConfig compat = new CompatibilityConfig();
 
-		@Config.Comment("Example server side config option")
-		@Config.Name("Example Server Option")
-		public boolean exampleServerOption = true;
+	public static class CompatibilityConfig {
 
-		@Config.Comment("Example Early Mixin Toggle Config")
-		@Config.Name("Enable Vanilla Player Mixin (Vanilla)")
-		@MixinConfig.MixinToggle(earlyMixin = "mixins.bowlikenunchaku.vanilla.json", defaultValue = false)
-		public boolean enableVanillaMixin = false;
+		@Config.Name("Crossbow Like Nunchaku (Better Survival)")
+		public boolean betterSurvivalCrossbow = true;
 
-		@Config.Comment("Example Late Mixin Toggle Config")
-		@Config.Name("Enable JEI Init Mixin (JEI)")
-		@MixinConfig.MixinToggle(lateMixin = "mixins.bowlikenunchaku.jei.json", defaultValue = false)
-		@MixinConfig.CompatHandling(
-				modid = "jei",
-				desired = true,
-				reason = "Mod needed for this Mixin to properly work",
-				warnIngame = false //use this if the mixin is for an optional mod dependency that can be skipped with no issue if the mod is not present
-		)
-		public boolean enableJeiMixin = false;
+		@Config.Name("Crossbow Like Nunchaku (Spartan Weaponry)")
+		public boolean spartanWeaponryCrossbow = true;
 
-		@Config.Comment("Enables the tutorial mixin.")
-		@Config.Name("Enable Example Mixins")
-		@MixinConfig.MixinToggle(lateMixin = "mixins.bowlikenunchaku.examples.json", defaultValue = true)
-		public boolean enableExampleMixin = true;
+		@Config.Name("Throwing Weapons Like Nunchaku (Spartan Weaponry)")
+		public boolean spartanWeaponryThrowing = true;
 	}
 
 	public static class ClientConfig {
 
-		@Config.Comment("Example client side config option")
-		@Config.Name("Example Client Option")
-		public boolean exampleClientOption = true;
+		@Config.Comment({
+				"Behavior for the Melee Attack Keybind:",
+				"    SUCCESS - Hold Attack Key for bow to auto attack",
+				"    FAIL - Hold Attack Key to prevent bow auto attack",
+				"    PASS - No restriction, bow will always auto attack"
+		})
+		@Config.Name("Attack Keybind Behavior")
+		public EnumActionResult attackKeyBehavior = EnumActionResult.PASS;
+
+		@Config.Comment({
+				"Settings used with the increase/decrease Fire Rate keybinds:",
+				"    1st - Default change in ticks",
+				"    2nd - Change in ticks while holding SHIFT",
+				"    3rd - Maximum fire rate able to be set",
+				"Using a custom fire rate is intended for saving ammo and matching mob's iframes."
+		})
+		@Config.Name("Bow Fire Rate Settings")
+		public Vec3i fireRateSettings = new Vec3i(10, 1, 20);
+
+		@Config.Comment({
+				"The render offset from the center crosshair when showing the current fire rate.",
+				"Fire Rate shows when changing it or when auto attacking with it."
+		})
+		@Config.Name("Hud Fire Rate Render Offset")
+		public Vec3i hudRenderOffsets = new Vec3i(8, 8, 0);
+
+		@Config.Comment("Item classes whitelisted for handling")
+		@Config.Name("Item Class Whitelist")
+		public String[] itemClassWhitelist = new String[]{
+				ItemBow.class.getName()
+		};
+
+		@Config.Comment("Item classes blacklisted for handling")
+		@Config.Name("Item Class Blacklist")
+		public String[] itemClassBlacklist = new String[]{
+				"com.mujmajnkraft.bettersurvival.items.ItemCrossbow",
+				"com.Fishmod.mod_LavaCow.item.ItemPiranhaLauncher"
+		};
+
+		@Config.Comment("Item ids in the format \"domain:itemname\" whitelisted for handling")
+		@Config.Name("Item ID Whitelist")
+		public ArrayList<ResourceLocation> itemIDWhitelist = Lists.newArrayList();
+
+		@Config.Comment("Item ids in the format \"domain:itemname\" blacklisted from handling")
+		@Config.Name("Item ID Blacklist")
+		public ArrayList<ResourceLocation> itemIDBlacklist = Lists.newArrayList();
 	}
 
 	@Mod.EventBusSubscriber
 	private static class EventHandler{
 		@SubscribeEvent
 		public static void onConfigChanged(ConfigChangedEvent.OnConfigChangedEvent event) {
-			if(event.getModID().equals(BowLikeNunchaku.MODID)) {
-				ConfigManager.sync(BowLikeNunchaku.MODID, Config.Type.INSTANCE);
+			if(event.getModID().equals(Tags.MODID)) {
+				BetterConfigManager.sync(Tags.MODID);
 			}
 		}
 	}
